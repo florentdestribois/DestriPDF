@@ -9,6 +9,10 @@ logiciel doit être rapide, se charger vite, rester simple et logique.
 
 ## Périmètre
 
+- Lecture interactive en mode Sélection. Suivre les liens internes vers leur
+  destination et confirmer les adresses HTTP ou HTTPS dans une boîte de dialogue.
+  Les outils d’édition restent prioritaires sur les liens.
+
 Inclus :
 
 - ouvrir un PDF (dialogue, glisser-déposer, ligne de commande, « Ouvrir avec »,
@@ -197,6 +201,11 @@ recomposition, horodatage par défaut (réglage facultatif), PAdES-LTA
 5. Paquet : exécutable, installateur, « Ouvrir avec ».
 
 ## Critères d'acceptation
+
+- Un clic ou une activation au clavier suit un lien interne sans modifier
+  le PDF, y compris sur une page tournée. Le sommaire et les renvois du
+  manuel SolidWorks fonctionnent. Annuler un lien web ne lance rien.
+  Aucun script ou fichier lié au document ne doit être lancé.
 
 - Un PDF de 60 pages s'affiche en moins de 2 s après le lancement ; la page
   visible apparaît avant le rendu des autres.

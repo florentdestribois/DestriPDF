@@ -363,6 +363,10 @@ body.no-doc .needs-doc-area, body.no-doc .sidebar { display: none !important; }
 .mode-edit .tl-seg:not(.editable):hover { outline: 1px dotted #667085; cursor: not-allowed; }
 .mode-edit .tl-seg::selection { background: transparent; }
 .annot-layer { z-index: 3; pointer-events: none; }
+.pdf-link { display: none; position: absolute; padding: 0; border: 0; background: transparent; }
+.mode-select .pdf-link { display: block; pointer-events: auto; cursor: pointer; }
+.pdf-link:hover, .pdf-link:focus-visible { background: rgba(174,147,103,.12); outline: 1px solid var(--accent); }
+.pdf-link:focus-visible { outline: 2px solid var(--accent-strong); }
 .annot-hit { position: absolute; pointer-events: none; border-radius: 2px; }
 .mode-select .annot-hit { pointer-events: auto; cursor: pointer; }
 .mode-select .annot-hit:hover { outline: 1px solid var(--accent); background: rgba(174,147,103,.08); }
@@ -701,7 +705,7 @@ body:has(.modal-backdrop) .toasts { top: 14px; bottom: auto; }
 .modal-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px 26px 20px; }
 .modal-wide { width: min(640px, 100%); }
 .modal-title { font: 500 27px/1.05 var(--serif); margin: 0 0 16px; }
-.modal-text { margin: 0 0 14px; color: var(--ink); white-space: pre-line; }
+.modal-text { overflow-wrap: anywhere; margin: 0 0 14px; color: var(--ink); white-space: pre-line; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
 .modal-actions .spacer { flex: 1; }
 .sig-pad { width: 100%; height: 190px; background: #fff; border: 1px solid var(--line-strong); touch-action: none; cursor: crosshair; display: block; }

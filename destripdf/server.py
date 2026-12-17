@@ -613,7 +613,8 @@ class Handler(BaseHTTPRequestHandler):
     def api_page_annots(self, query, page):
         session = self.app.require_session()
         index = self._page_index(page)
-        self._json({"page": index, "annots": session.annotations(index), "fields": session.form_fields(index)})
+        self._json({"page": index, "annots": session.annotations(index), "fields": session.form_fields(index),
+                    "links": session.page_links(index)})
 
     def api_annotations(self, query):
         self._json({"annots": self.app.require_session().all_annotations()})

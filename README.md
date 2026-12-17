@@ -16,7 +16,7 @@ marchés publics).
 
 ## Installation
 
-1. Lancer `installer_output\DestriPDF-1.8.0-installation.exe` (ou l'installateur
+1. Lancer `installer_output\DestriPDF-1.9.0-installation.exe` (ou l'installateur
    joint à la release GitHub de la version) et accepter la
    demande d'autorisation de Windows. DestriPDF s'installe pour tous les
    utilisateurs du poste dans `C:\Program Files\DestriPDF` (« Programmes » dans
@@ -44,6 +44,10 @@ signature de chaque utilisateur restent dans `%APPDATA%\DestriPDF`.
   Ctrl+clic ou Maj+clic pour choisir plusieurs pages, glisser pour les déplacer,
   clic droit pour pivoter, insérer ou supprimer (la page ou les pages choisies).
   Onglet « Signets » pour la table des matières du document.
+- Avec l’outil **Sélection**, cliquez sur une entrée du sommaire ou un renvoi
+  du PDF pour suivre le lien. Au clavier, utilisez Tab puis Entrée. Les liens
+  web (HTTP et HTTPS) affichent leur adresse avant ouverture dans le navigateur.
+  Échap annule. Les liens vers des fichiers et les scripts PDF restent inactifs.
 - Pastille en bas : page précédente et suivante, numéro de page, zoom (clic sur
   le pourcentage : ajuster à la largeur, page entière, 50 à 200 %). Ctrl+molette
   zoome sous le pointeur.

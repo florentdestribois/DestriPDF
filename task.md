@@ -953,3 +953,24 @@ utilisation et modifiables dans les paramètres.
   fumée 30/30, étiquette `v1.8.0` poussée, installateur joint, SHA-256
   `9AE4868E42F45034755A3D60FDA9B70E4B82D034AEA08C35EE2AA1DCB7E56327`
   (https://github.com/florentdestribois/DestriPDF/releases/tag/v1.8.0).
+
+## 1.9.0 · Lecture interactive · 17 décembre 2026
+
+- [x] Liens du PDF dans la couche des annotations, activables en Sélection
+  au clavier et à la souris. Navigation interne et confirmation HTTP(S).
+  Les scripts, les fichiers locaux et les URL avec identifiants sont ignorés.
+- [x] Test de régression initialement en échec faute de liens dans la réponse.
+  `build.ps1` valide les 158 tests et les 30 contrôles de l’exécutable.
+- [x] `scripts/recette.ps1` réussit les 50 parcours après détection d’EdgeCore
+  et correction de la simulation de la touche Entrée. L’appel au navigateur
+  externe est simulé. Capture dans `recette_output/20261217-110648/r3-lien-web.png`.
+- [x] Manuel SolidWorks dans Edge avec l’exécutable en mode navigateur.
+  Signet et sommaire vers Poignée, renvois pages 23 et 25, retour page 2,
+  annulation du lien fournisseur page 24. Empreinte du PDF inchangée.
+  Captures sous `recette_output/20261217-110400/`.
+- [x] Installateur local `DestriPDF-1.9.0-installation.exe`, SHA-256
+  `CEBB3DE66702A0C24138D5450EF5A33440DF0455E3A37FD4E21565EB472A47AE`.
+- [x] Après une première interruption à la validation Windows (code 2),
+  installation machine réussie (code 0) sans redémarrage. Version 1.9.0
+  vérifiée dans Program Files. Les empreintes de l’exécutable, de tools.js
+  et d’app.css correspondent au paquet testé.

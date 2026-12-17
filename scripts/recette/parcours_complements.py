@@ -80,6 +80,50 @@ try:
         edge.shot(OUT / "r3-01-accueil.png")
         assert edge.js("document.body.classList.contains('no-doc')")
 
+    @step("Sommaire interactif, clavier et confirmation des liens web")
+    def _():
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from destripdf.document import FITZ_LOCK
+
+        path = RECETTE / "navigation.pdf"
+        with FITZ_LOCK, fitz.open() as pdf:
+            for title in ("Sommaire", "Intermédiaire", "Poignée"):
+                pdf.new_page().insert_text((60, 85), title, fontsize=22)
+            for i, label, dest in [(0, "Poignée", 2), (2, "Sommaire", 0)]:
+                pdf[i].insert_text((60, 142), label)
+                pdf[i].insert_link({"kind": fitz.LINK_GOTO, "page": dest, "to": fitz.Point(0, 0),
+                                    "from": fitz.Rect(50, 120, 310, 150)})
+            pdf[0].insert_text((60, 185), "Référence fournisseur")
+            pdf[0].insert_link({"kind": fitz.LINK_URI, "uri": "https://example.org/produit",
+                                "from": fitz.Rect(50, 165, 310, 195)})
+            pdf.set_toc([[1, "Poignée", 3]])
+            path.write_bytes(pdf.tobytes())
+        open_path(path)
+        edge.wait_for("window.__app.doc?.name === 'navigation.pdf' && document.querySelector('.pdf-link')")
+        start = '.page[data-index="0"] .pdf-link'
+        back = '.page[data-index="2"] .pdf-link'
+        edge.click_on(start)
+        edge.wait_for("window.__app.viewer.current === 2 && document.querySelector('.page[data-index=\"2\"] .pdf-link')")
+        edge.js(f"document.querySelector({json.dumps(back)}).focus()")
+        edge.key("Enter", text="\r")  # Chromium déclenche alors le keypress natif du bouton.
+        edge.wait_for("window.__app.viewer.current === 0")
+        edge.js("window.open = (...args) => { window.externalTest = args; }")
+        external = start + '[aria-label^="https:"]'
+        edge.click_on(external)
+        edge.wait_for("document.querySelector('.modal-text')?.textContent === 'https://example.org/produit'")
+        edge.shot(OUT / "r3-lien-web.png")
+        edge.key("Escape")
+        edge.wait_for("!document.querySelector('.modal')")
+        assert not edge.js("window.externalTest")
+        edge.click_on(external)
+        edge.wait_for("document.querySelector('.modal .btn-primary')")
+        edge.click_on(".modal .btn-primary")
+        edge.wait_for("window.externalTest?.[0] === 'https://example.org/produit'")
+        edge.js("delete window.open; window.__app.tools.set('edit')")
+        assert edge.js(f"document.querySelector({json.dumps(start)}).offsetWidth === 0")
+        edge.js("window.__app.tools.set('select')")
+        assert not edge.js("window.__app.doc.dirty")
+
     @step("Ouvrir un PDF protégé : mot de passe faux puis juste")
     def _():
         open_path(secret)

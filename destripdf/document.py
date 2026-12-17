@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Iterable
+from urllib.parse import urlsplit
 
 import pymupdf as fitz
 
@@ -882,6 +883,43 @@ class PdfSession:
 
     def _author(self, author: str | None) -> str:
         return (author or os.environ.get("USERNAME") or "").strip()[:80]
+
+    def page_links(self, index: int) -> list[dict]:
+        """Liens de lecture uniquement. get_links fournit déjà les coordonnées pivotées."""
+        with FITZ_LOCK:
+            page = self.page(index)
+            try:
+                links = page.get_links()
+            except (RuntimeError, ValueError, TypeError, IndexError):
+                return []  # Un lien illisible ne doit pas masquer les champs et annotations.
+            result = []
+            for link in links:
+                area = link.get("from")
+                if not area:
+                    continue
+                area = area & page.rect
+                if area.is_empty or not all(math.isfinite(v) for v in area):
+                    continue
+                if link["kind"] == fitz.LINK_GOTO:
+                    target = link.get("page", -1)
+                    if not 0 <= target < self.doc.page_count:
+                        continue
+                    item = {"rect": _rect_list(area), "page": target}
+                    point = link.get("to")
+                    if isinstance(point, fitz.Point) and all(math.isfinite(v) for v in point):
+                        item.update(x=point.x, y=point.y)
+                    result.append(item)
+                elif link["kind"] == fitz.LINK_URI:
+                    uri = link.get("uri") or ""
+                    if not re.fullmatch(r"https?://[^\s\\\x00-\x1f\x7f]+", uri, re.I):
+                        continue
+                    try:
+                        url = urlsplit(uri)
+                        if url.hostname and url.username is None:
+                            result.append({"rect": _rect_list(area), "uri": uri})
+                    except ValueError:
+                        continue
+            return result
 
     def annotations(self, index: int) -> list[dict]:
         with FITZ_LOCK:

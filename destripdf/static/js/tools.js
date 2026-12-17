@@ -2,7 +2,7 @@
 // dessin, formes, effacement, placement de la signature et de la signature manuscrite.
 
 import { Api } from './api.js';
-import { el, etat, iconEl, toast, formatDate, clamp } from './ui.js';
+import { el, etat, iconEl, toast, formatDate, clamp, confirmModal } from './ui.js';
 import { Viewer, BASE } from './viewer.js';
 
 // `short` : libellé de la barre d'outils ; `label` : nom complet (infobulle, barre d'options).
@@ -224,9 +224,39 @@ export class ToolManager extends EventTarget {
     }
   }
 
+  async followLink(view, link) {
+    if (this.tool !== 'select' || !view.el.isConnected) return;
+    if (link.uri) {
+      let url;
+      try { url = new URL(link.uri); } catch { return; }
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return;
+      if (await confirmModal('Ouvrir dans le navigateur ?', url.href, { confirm: 'Ouvrir' })) {
+        window.open(url.href, '_blank', 'noopener,noreferrer');
+      }
+      return;
+    }
+    const target = this.viewer.views[link.page];
+    if (!target) return;
+    const y = Number.isFinite(link.y) ? clamp(link.y, 0, target.h) : 0;
+    this.viewer.scrollToPage(link.page, { y: y || null });
+    const scroller = this.viewer.scroller;
+    const x = target.el.getBoundingClientRect().left - scroller.getBoundingClientRect().left
+      + clamp(link.x || 0, 0, target.w) * this.viewer.scale;
+    if (x < 0 || x >= scroller.clientWidth) scroller.scrollLeft += x - 40;
+    scroller.focus({ preventScroll: true });
+  }
+
   buildAnnots(view) {
     const layer = view.layers.annot;
     layer.textContent = '';
+    for (const link of view.annotData?.links || []) {
+      const label = link.uri || `Aller à la page ${link.page + 1}`;
+      const node = el('button', { type: 'button', role: 'link', class: 'pdf-link',
+        'aria-label': label, dataset: { tip: label } });
+      Viewer.layerStyle(node, link.rect);
+      node.addEventListener('click', () => this.followLink(view, link));
+      layer.append(node);
+    }
     for (const annot of view.annotData?.annots || []) {
       if (annot.type === 'Popup' || annot.type === 'Link') continue;
       const node = el('div', { class: `annot-hit${annot.movable ? ' movable' : ''}`, dataset: { id: String(annot.id), type: annot.type } });

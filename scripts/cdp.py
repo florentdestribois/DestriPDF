@@ -20,6 +20,12 @@ import websocket
 
 EDGE = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft" / "Edge" / "Application" / "msedge.exe"
 
+if not EDGE.is_file():
+    # Certains postes ne conservent que les installations versionnées d’EdgeCore.
+    versions = (EDGE.parents[2] / "EdgeCore").glob("*/msedge.exe")
+    EDGE = max((p for p in versions if all(n.isdigit() for n in p.parent.name.split("."))),
+               key=lambda p: tuple(map(int, p.parent.name.split("."))), default=EDGE)
+
 VK = {"Enter": 13, "Escape": 27, "Tab": 9, "Backspace": 8, "Delete": 46, "ArrowLeft": 37, "ArrowRight": 39,
       "ArrowUp": 38, "ArrowDown": 40, "Home": 36, "End": 35, "PageDown": 34, "PageUp": 33}
 

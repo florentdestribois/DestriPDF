@@ -94,6 +94,36 @@ def test_keep_alive_survives_unread_body(server):
     conn.close()
 
 
+def test_pdf_links(server, tmp_path):
+    from destripdf.document import FITZ_LOCK
+
+    source = tmp_path / "navigation.pdf"
+    with FITZ_LOCK, fitz.open() as pdf:
+        pdf.new_page(width=300, height=400)
+        pdf.new_page(width=300, height=400)
+        pdf[0].insert_link({"kind": fitz.LINK_GOTO, "page": 1, "to": fitz.Point(40, 70),
+                            "from": fitz.Rect(25, 60, 150, 90)})
+        for i, url in enumerate(("https://example.org/fiche", "file:///C:/test", "javascript:void(0)",
+                                 "https://nom@example.org", "mailto:test@example.org", "https://")):
+            pdf[0].insert_link({"kind": fitz.LINK_URI, "uri": url,
+                                "from": fitz.Rect(25, 100+i*30, 150, 120+i*30)})
+        pdf[0].set_rotation(90)
+        pdf[1].set_rotation(90)
+        data = pdf.tobytes()
+    source.write_bytes(data)
+    assert request(server, "POST", "api/open", {"path": str(source)})[0] == 200
+    status, page = request(server, "GET", "api/page/0/annots")
+    assert status == 200
+    assert page["links"] == [
+        {"rect": [310, 25, 340, 150], "page": 1, "x": 330, "y": 40},
+        {"rect": [280, 25, 300, 150], "uri": "https://example.org/fiche"},
+    ]
+    assert request(server, "GET", "api/page/1/annots")[1]["links"] == []
+    assert request(server, "GET", "api/page/2/annots")[0] >= 400
+    assert not request(server, "GET", "api/state")[1]["doc"]["dirty"]
+    assert source.read_bytes() == data
+
+
 def test_full_workflow(server, tmp_path):
     source = tmp_path / "devis.pdf"
     source.write_bytes(samples.quote_pdf())
